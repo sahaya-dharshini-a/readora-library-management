@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Readora — Book Management System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">📚</div>
+    <div>
+      <div class="brand-name">Readora</div>
+      <div class="brand-sub">Book Management</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-view="dashboard">
+      <span class="nav-icon">🏛</span> Dashboard
+    </a>
+    <a href="#" class="nav-item" data-view="books">
+      <span class="nav-icon">📖</span> All Books
+    </a>
+    <a href="#" class="nav-item" data-view="add">
+      <span class="nav-icon">➕</span> Add Book
+    </a>
+    <a href="#" class="nav-item" data-view="issued">
+      <span class="nav-icon">🔖</span> Issued Books
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="status-dot"></div> Backend: <span id="backendStatus">Checking...</span>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="page-title" id="pageTitle">Dashboard</h1>
+    </div>
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="globalSearch" class="search-input" placeholder="Search books by title..."/>
+      </div>
+      <select id="categoryFilter" class="filter-select">
+        <option value="">All Categories</option>
+        <option value="Fiction">Fiction</option>
+        <option value="Non-Fiction">Non-Fiction</option>
+        <option value="Science">Science</option>
+        <option value="Technology">Technology</option>
+        <option value="History">History</option>
+        <option value="Mathematics">Mathematics</option>
+        <option value="Literature">Literature</option>
+        <option value="Philosophy">Philosophy</option>
+        <option value="Arts">Arts</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ===================== DASHBOARD VIEW ===================== -->
+  <section class="view active" id="view-dashboard">
+    <div class="stats-grid">
+      <div class="stat-card stat-total">
+        <div class="stat-label">Total Books</div>
+        <div class="stat-number" id="statTotal">—</div>
+        <div class="stat-icon">📚</div>
+      </div>
+      <div class="stat-card stat-available">
+        <div class="stat-label">Available</div>
+        <div class="stat-number" id="statAvailable">—</div>
+        <div class="stat-icon">✅</div>
+      </div>
+      <div class="stat-card stat-issued">
+        <div class="stat-label">Issued</div>
+        <div class="stat-number" id="statIssued">—</div>
+        <div class="stat-icon">🔖</div>
+      </div>
+      <div class="stat-card stat-categories">
+        <div class="stat-label">Categories</div>
+        <div class="stat-number" id="statCategories">—</div>
+        <div class="stat-icon">🗂</div>
+      </div>
+    </div>
+
+    <div class="dashboard-bottom">
+      <div class="dash-section">
+        <h2 class="section-title">Recently Added</h2>
+        <div id="recentBooks" class="recent-list"></div>
+      </div>
+      <div class="dash-section">
+        <h2 class="section-title">Category Breakdown</h2>
+        <div id="categoryChart" class="category-chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BOOKS VIEW ===================== -->
+  <section class="view" id="view-books">
+    <div class="books-toolbar">
+      <span id="bookCount" class="book-count">Loading books...</span>
+      <div class="view-toggle">
+        <button class="toggle-btn active" id="btnGrid" onclick="setView('grid')">⊞ Grid</button>
+        <button class="toggle-btn" id="btnTable" onclick="setView('table')">☰ Table</button>
+      </div>
+    </div>
+
+    <!-- Grid View -->
+    <div id="gridView" class="books-grid"></div>
+
+    <!-- Table View -->
+    <div id="tableView" class="table-wrap hidden">
+      <table class="books-table">
+        <thead>
+          <tr>
+            <th>ID</th><th>Title</th><th>Author</th><th>Category</th>
+            <th>ISBN</th><th>Year</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-icon">📭</div>
+      <p>No books found. Try adjusting your search or filter.</p>
+    </div>
+  </section>
+
+  <!-- ===================== ADD / EDIT VIEW ===================== -->
+  <section class="view" id="view-add">
+    <div class="form-card">
+      <div class="form-header">
+        <h2 id="formHeading">Add New Book</h2>
+        <p id="formSubheading">Fill in all required fields to register a book.</p>
+      </div>
+      <form id="bookForm" novalidate>
+        <input type="hidden" id="bookId"/>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Book Title <span class="req">*</span></label>
+            <input type="text" id="fTitle" placeholder="e.g. The Great Gatsby" maxlength="200"/>
+            <span class="err" id="errTitle"></span>
+          </div>
+          <div class="form-group">
+            <label>Author Name <span class="req">*</span></label>
+            <input type="text" id="fAuthor" placeholder="e.g. F. Scott Fitzgerald" maxlength="150"/>
+            <span class="err" id="errAuthor"></span>
+          </div>
+          <div class="form-group">
+            <label>Category <span class="req">*</span></label>
+            <select id="fCategory">
+              <option value="">— Select —</option>
+              <option>Fiction</option><option>Non-Fiction</option><option>Science</option>
+              <option>Technology</option><option>History</option><option>Mathematics</option>
+              <option>Literature</option><option>Philosophy</option><option>Arts</option><option>Other</option>
+            </select>
+            <span class="err" id="errCategory"></span>
+          </div>
+          <div class="form-group">
+            <label>ISBN Number <span class="req">*</span></label>
+            <input type="text" id="fIsbn" placeholder="e.g. 978-3-16-148410-0" maxlength="20"/>
+            <span class="err" id="errIsbn"></span>
+          </div>
+          <div class="form-group">
+            <label>Published Year</label>
+            <input type="number" id="fYear" placeholder="e.g. 2023" min="1000" max="2099"/>
+            <span class="err" id="errYear"></span>
+          </div>
+          <div class="form-group">
+            <label>Availability Status</label>
+            <select id="fStatus">
+              <option value="Available">Available</option>
+              <option value="Issued">Issued</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" onclick="cancelForm()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submitBtn">
+            <span id="submitLabel">Save Book</span>
+            <span id="submitSpinner" class="spinner hidden"></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== ISSUED VIEW ===================== -->
+  <section class="view" id="view-issued">
+    <div class="books-toolbar">
+      <span class="book-count" id="issuedCount">Loading...</span>
+    </div>
+    <div id="issuedGrid" class="books-grid"></div>
+    <div id="issuedEmpty" class="empty-state hidden">
+      <div class="empty-icon">🎉</div>
+      <p>No books are currently issued!</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- DELETE MODAL -->
+<div id="deleteModal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-icon">🗑</div>
+    <h3>Delete Book?</h3>
+    <p id="deleteMsg">This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" id="confirmDelete">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
+
